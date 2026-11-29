@@ -1,6 +1,9 @@
-import { mountObjectEditor } from "./assets/object-editor.js";
+import {
+  mountObjectEditor,
+  mountCharacterEditor,
+  mountProjectStudio,
+} from "./projects/host.js";
 import { OBJECT_KEYS } from "./assets/object-settings.js";
-import { mountCharacterEditor } from "./assets/character-editor.js";
 import "./style.css";
 import {
   brandDefaults,
@@ -41,7 +44,6 @@ import {
   neutralActions,
 } from "./motion/engine.js";
 import { createTemplate } from "./templates/registry.js";
-import { mountProjectStudio } from "./projects/editor.js";
 
 import { HandsFreeStart } from "./motion/hands-free.js";
 const icons = {

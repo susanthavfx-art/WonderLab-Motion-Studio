@@ -1,0 +1,15 @@
+/* Player-only shell. Shared controller diagnostics remain hidden, not editable. */
+.standalone-player .sidebar,
+.standalone-player .topbar,
+.standalone-player .page-heading,
+.standalone-player .lab-banner,
+.standalone-player .workspace-grid,
+.standalone-player .branding-panel,
+.standalone-player .tuning-panel,
+.standalone-player footer { display:none !important; }
+.standalone-player .shell { margin:0; }
+.standalone-player #runnerPanel.focused { position:relative; inset:auto; width:100%; min-height:90vh; z-index:auto; }
+.standalone-player main { padding:12px; }
+#playerLoadStatus { position:relative; padding:10px; text-align:center; background:#edf4df; color:#203b2a; }
+.standalone-player .bottom-grid { display:block; margin-top:0; }
+.standalone-player #runnerPanel.focused { box-shadow:none; }
