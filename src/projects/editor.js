@@ -22,7 +22,7 @@ export function mountProjectStudio({ capture, apply, pause, assign }) {
   const fileIds = new WeakMap();
   const bar = document.createElement("section");
   bar.className = "project-bar";
-  bar.innerHTML = `<div><label for="projectName">CLIENT PROJECT</label><input id="projectName" maxlength="80" value="Untitled client project" aria-label="Project name"><small id="projectState">Unsaved project · Local browser only</small></div><div class="project-actions"><button class="button secondary" id="newProject">New</button><button class="button dark" id="saveProject">Save project</button><button class="button secondary" id="openProjects">Open projects</button><button class="button secondary" id="openAssets">Asset Library</button></div>`;
+  bar.innerHTML = `<div><label for="projectName">CLIENT PROJECT</label><input id="projectName" maxlength="80" value="Untitled client project" aria-label="Project name"><small id="projectState">Unsaved project · Local browser only</small></div><div class="project-actions"><button class="button secondary" id="newProject">New</button><button class="button dark" id="saveProject">Save project</button><button class="button secondary" id="exportGame">Export game ZIP</button><button class="button secondary" id="openProjects">Open projects</button><button class="button secondary" id="openAssets">Asset Library</button></div>`;
   document.querySelector(".lab-banner").before(bar);
   const dialogs = document.createElement("div");
   dialogs.innerHTML = `<dialog id="projectsDialog"><div class="dialog-heading"><h2>Client projects</h2><button data-close="projectsDialog" class="icon-button" aria-label="Close projects">✕</button></div><p>Saved in this browser on this site only. Clearing site data deletes projects and assets. This is not a backup.</p><div id="projectList" class="studio-list"></div></dialog><dialog id="assetsDialog"><div class="dialog-heading"><h2>Shared Asset Library</h2><button data-close="assetsDialog" class="icon-button" aria-label="Close asset library">✕</button></div><p>Reusable images and GLB models for registered template slots. GLB clips map to gameplay actions in the character panel. Static scenery, endless road/tree/rock/bush/log slots, jump/duck obstacles and collectibles accept GLB visuals. Choose environment mode in the object panel; audio is not yet supported.</p><label class="library-upload">Import image or GLB<input id="libraryFile" type="file" accept="image/png,image/jpeg,image/webp,.glb,model/gltf-binary"></label><small>Images: 8 MB, 4096 px, 16 MP (logos: 2 MB). Self-contained GLB: 20 MB.</small><div id="assetList" class="studio-list"></div></dialog><dialog id="templatesDialog"><div class="dialog-heading"><h2>Game templates</h2><button data-close="templatesDialog" class="icon-button" aria-label="Close templates">✕</button></div><p>Templates own their rules, input actions and asset slots. Runner is the first registered template, not the only kind of game planned.</p><div id="templateList" class="studio-list"></div></dialog><div id="studioStatus" class="studio-status" role="status" hidden></div>`;
@@ -296,6 +296,40 @@ export function mountProjectStudio({ capture, apply, pause, assign }) {
   });
   $("newProject").onclick = () => operate(() => fresh());
   $("saveProject").onclick = () => operate(() => saveAs());
+  $("exportGame").onclick = () =>
+    operate(async () => {
+      const value = snapshot();
+      message(
+        "Preparing standalone game ZIP… Current unsaved edits are included.",
+      );
+      await verifyFiles(value.files);
+      const attributions = {};
+      for (const [slot, file] of Object.entries(value.files)) {
+        const id = file && fileIds.get(file);
+        if (id)
+          attributions[slot] = (await store.getAsset(id)).attribution || "";
+      }
+      const [{ zipGameExport }, { exportSources }] = await Promise.all([
+        import("../export/game-export.js"),
+        import("../export/sources.js"),
+      ]);
+      const { data, filename } = await zipGameExport(value, exportSources(), {
+        attributions,
+      });
+      const url = URL.createObjectURL(
+        new Blob([data], { type: "application/zip" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      message(
+        "Game ZIP exported. Extract, npm install, then npm run dev. Your browser project is unchanged; preserve CREDITS.txt when distributing.",
+      );
+    });
   $("openProjects").onclick = () =>
     operate(async () => {
       await projects();
